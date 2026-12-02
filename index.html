@@ -2,7 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#143d1f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="XPLOREST">
+    <meta name="format-detection" content="telephone=no">
     <title>XPLOREST - Petualangan Hutan Eksponen</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
@@ -32,6 +38,13 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            /* Cegah pull-to-refresh, zoom dobel-tap (iOS mengabaikan user-scalable=no), menu tahan-lama & highlight tap */
+            overscroll-behavior: none;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
         .title-font {
             font-family: 'Cinzel', serif;
@@ -53,7 +66,7 @@
             position: relative;
             width: 100%;
             height: 100%;
-            background: #1b5e20;
+            background: #0f2e15;
             overflow: hidden;
             box-shadow: 0 0 50px rgba(8, 36, 15, 0.85);
         }
@@ -86,7 +99,8 @@
             display: block;
             width: 100%;
             height: 100%;
-            object-fit: fill;
+            /* contain: proporsi gambar selalu benar (tidak gepeng) di HP portrait/landscape maupun laptop */
+            object-fit: contain;
             will-change: transform;
             transform: translateZ(0);
         }
@@ -351,34 +365,23 @@
         /* Popup Modal Materi & Soal Bertema Hutan Cerah (Kayu Hangat, Daun Zamrud & Perkamen Terang) */
         .quiz-popup-16-9 {
             width: min(96vw, 1180px);
-            height: auto;
-            min-height: min(84dvh, 460px);
-            max-width: 97vw;
-            max-height: 95dvh;
+            height: min(92dvh, 690px);
+            min-height: 0;
+            max-width: 98vw;
+            max-height: 96dvh;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            overflow: hidden;
             background: linear-gradient(180deg, #2d731e 0%, #1e5214 50%, #153b0e 100%) !important;
             border: 4px solid #8c5828 !important;
             box-shadow: 0 0 0 3px #bef264, 0 20px 55px rgba(8, 34, 12, 0.78), inset 0 2px 0 rgba(255, 255, 255, 0.28) !important;
             color: #14532d;
         }
-        @media (min-height: 580px) and (min-width: 640px) {
-            .quiz-popup-16-9 {
-                min-height: min(88dvh, 650px);
-            }
-        }
-        @media (max-width: 640px) {
-            .quiz-popup-16-9 {
-                width: 97vw;
-                max-width: 97vw;
-                max-height: 96dvh;
-            }
-        }
         #quiz-header-box {
             border-bottom: 2px solid rgba(190, 242, 100, 0.4) !important;
             background: linear-gradient(90deg, rgba(20, 61, 15, 0.55) 0%, rgba(45, 115, 30, 0.35) 100%);
-            padding: 0.45rem 0.75rem 0.55rem 0.75rem;
+            padding: 0.4rem 0.75rem 0.45rem 0.75rem;
             border-radius: 0.75rem;
         }
         #quiz-modal-title {
@@ -394,20 +397,44 @@
             border: 3px solid #65a30d !important;
             box-shadow: inset 0 2px 10px rgba(101, 163, 13, 0.15), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
             color: #14532d !important;
+            overflow: hidden !important;
         }
         #quiz-question-text {
             color: #14532d !important;
+            overflow: hidden;
+        }
+        /* Kontainer Auto-Fit Materi agar Seluruh Materi Terlihat dalam 1 Layar Tanpa Scroll */
+        #exp-fit-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #exp-scale-outer {
+            margin: auto;
+            position: relative;
+            flex-shrink: 0;
+        }
+        #exp-scale-inner {
+            transform-origin: top left;
         }
         /* Tata Letak Split Kiri-Kanan untuk Papan Soal (Kiri: Panel Angka, Kanan: Area Soal Luas) */
         #quiz-body-layout.is-dnd-split-layout {
             flex-direction: row !important;
             align-items: stretch !important;
-            gap: clamp(0.5rem, 1.1vw, 0.9rem) !important;
+            gap: clamp(0.45rem, 1vw, 0.85rem) !important;
         }
         #quiz-body-layout.is-dnd-split-layout > #quiz-options {
             order: 1;
             width: clamp(128px, 15.5vw, 176px);
             flex-shrink: 0;
+            min-height: 0;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -417,14 +444,19 @@
             order: 2;
             flex: 1 1 0%;
             min-width: 0;
+            min-height: 0;
         }
-        /* Kontainer Persamaan Auto-Fit agar Tidak Pernah Terpotong di HP */
+        /* Kontainer Persamaan Auto-Fit agar Seluruh Persamaan Terlihat dalam 1 Layar Tanpa Scroll */
         #dnd-equation-container {
             position: relative;
             width: 100%;
-            overflow: auto;
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow: hidden !important;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
             background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%) !important;
             border: 2.5px solid #84cc16 !important;
             box-shadow: inset 0 2px 8px rgba(132, 204, 22, 0.14), 0 4px 12px rgba(20, 83, 45, 0.1) !important;
@@ -448,9 +480,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            gap: clamp(0.3rem, 0.8dvh, 0.55rem);
+            gap: clamp(0.25rem, 0.7dvh, 0.5rem);
             width: 100%;
-            flex: 1;
+            flex: 1 1 0%;
             min-height: 0;
         }
         .dnd-tiles-grid {
@@ -458,79 +490,208 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             grid-template-rows: repeat(10, minmax(0, 1fr));
             grid-auto-flow: column;
-            gap: clamp(0.2rem, 0.48dvh, 0.34rem) clamp(0.38rem, 0.8vw, 0.58rem);
+            gap: clamp(0.16rem, 0.42dvh, 0.3rem) clamp(0.32rem, 0.7vw, 0.54rem);
             width: 100%;
             max-width: 7.4rem;
+            flex: 1 1 0%;
+            min-height: 0;
             place-items: center;
-            margin: auto 0;
+            align-content: stretch;
         }
         .dnd-action-btns {
             display: flex;
             flex-direction: column;
             align-items: stretch;
             justify-content: center;
-            gap: clamp(0.28rem, 0.65dvh, 0.42rem);
+            gap: clamp(0.24rem, 0.6dvh, 0.4rem);
             width: 100%;
+            flex-shrink: 0;
         }
         .dnd-action-btns .noir-btn {
             width: 100%;
-            padding: clamp(0.38rem, 0.9dvh, 0.58rem) 0.4rem !important;
-            font-size: clamp(0.64rem, min(1.1vw, 1.8dvh), 0.8rem) !important;
+            padding: clamp(0.34rem, 0.85dvh, 0.55rem) 0.4rem !important;
+            font-size: clamp(0.62rem, min(1.05vw, 1.75dvh), 0.78rem) !important;
             line-height: 1.15;
         }
-        /* Adaptasi Khusus Layar Pendek / HP Mode Landscape */
-        @media (max-height: 540px) {
+        /* Adaptasi Khusus Layar Pendek / HP Mode Landscape (1 Layar Penuh Tanpa Scroll) */
+        @media (max-height: 580px) {
             #quiz-modal {
-                padding: 0.2rem 0.4rem !important;
+                padding: 0.2rem 0.35rem !important;
             }
             .quiz-popup-16-9 {
-                width: min(98vw, 1080px);
-                min-height: 92dvh;
+                width: min(98vw, 1120px);
+                height: 96dvh;
                 max-height: 96dvh;
-                padding: 0.45rem 0.85rem !important;
-                gap: 0.3rem !important;
+                padding: 0.32rem 0.55rem !important;
+                gap: 0.25rem !important;
+                border-width: 3px !important;
                 border-radius: 0.85rem !important;
             }
             #quiz-header-box {
-                padding: 0.22rem 0.5rem !important;
+                padding: 0.18rem 0.45rem !important;
                 gap: 0.08rem !important;
+                border-radius: 0.55rem;
             }
             #quiz-modal-title {
-                font-size: 0.76rem !important;
+                font-size: clamp(0.68rem, 2.6dvh, 0.9rem) !important;
+                line-height: 1.15 !important;
             }
             #quiz-modal-subtitle {
-                font-size: 0.64rem !important;
-                line-height: 1.18 !important;
+                font-size: clamp(0.56rem, 2.1dvh, 0.74rem) !important;
+                line-height: 1.12 !important;
+                padding-left: 1.15rem !important;
+            }
+            #quiz-body-layout {
+                gap: 0.3rem !important;
             }
             #quiz-body-layout.is-dnd-split-layout {
-                gap: 0.5rem !important;
+                gap: 0.4rem !important;
             }
             #quiz-body-layout.is-dnd-split-layout > #quiz-options {
-                width: clamp(106px, 14vw, 138px);
-                padding: 0.25rem 0.35rem !important;
+                width: clamp(148px, 24vw, 210px);
+                padding: 0.25rem 0.3rem !important;
                 gap: 0.2rem !important;
             }
             #quiz-question-box {
-                padding: 0.45rem 0.75rem !important;
+                padding: 0.3rem 0.5rem !important;
+                border-width: 2px !important;
             }
             #dnd-question-prompt {
-                font-size: 0.78rem !important;
-                line-height: 1.25 !important;
-                margin-bottom: 0.15rem !important;
+                font-size: clamp(0.68rem, 2.5dvh, 0.92rem) !important;
+                line-height: 1.2 !important;
+                margin-bottom: 0 !important;
+                padding: 0 0.2rem !important;
+            }
+            #dnd-equation-container {
+                padding: 0.25rem 0.4rem !important;
+                border-width: 2px !important;
             }
             .dnd-hint-label {
-                font-size: 0.54rem !important;
-                line-height: 1.08 !important;
+                display: none !important;
+            }
+            .dnd-controls-dock {
+                gap: 0.24rem;
             }
             .dnd-tiles-grid {
-                gap: 0.14rem 0.28rem;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-rows: repeat(5, minmax(0, 1fr));
+                grid-auto-flow: column;
+                max-width: 100%;
+                gap: 0.16rem;
+            }
+            .dnd-tiles-grid .dnd-number-tile {
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                max-height: 2.3rem;
+                font-size: clamp(0.74rem, 3.1dvh, 1.02rem);
+                border-width: 1.5px;
+                border-radius: 0.38rem;
+                box-shadow: 0 1.5px 0 #451a03, 0 2px 4px rgba(0, 0, 0, 0.28);
+            }
+            .dnd-tiles-grid .dnd-number-tile.is-letter-tile {
+                box-shadow: 0 1.5px 0 #0f2e0a, 0 2px 4px rgba(0, 0, 0, 0.28);
             }
             .dnd-action-btns {
-                gap: 0.2rem;
+                flex-direction: row;
+                gap: 0.22rem;
             }
             .dnd-action-btns .noir-btn {
-                padding: 0.22rem 0.3rem !important;
-                font-size: 0.56rem !important;
+                padding: 0.22rem 0.25rem !important;
+                font-size: clamp(0.54rem, 2.1dvh, 0.68rem) !important;
+                border-width: 1.5px !important;
+                box-shadow: 0 2px 0 #13380c !important;
+            }
+            #quiz-feedback {
+                font-size: clamp(0.58rem, 2.1dvh, 0.72rem) !important;
+                padding: 0.16rem 0.4rem !important;
+                line-height: 1.2 !important;
+            }
+        }
+        /* Adaptasi Khusus HP Mode Portrait (Susun Atas-Bawah agar Persamaan & Panel Angka Luas dalam 1 Layar Tanpa Scroll) */
+        @media (max-width: 680px) and (orientation: portrait) {
+            #quiz-modal {
+                padding: 0.25rem !important;
+            }
+            .quiz-popup-16-9 {
+                width: 97vw;
+                height: 95dvh;
+                max-height: 95dvh;
+                padding: 0.45rem 0.55rem !important;
+                gap: 0.35rem !important;
+                border-width: 3px !important;
+                border-radius: 0.9rem !important;
+            }
+            #quiz-header-box {
+                padding: 0.3rem 0.5rem !important;
+                gap: 0.15rem !important;
+            }
+            #quiz-modal-title {
+                font-size: clamp(0.78rem, 3.4vw, 1.02rem) !important;
+                line-height: 1.2 !important;
+            }
+            #quiz-modal-subtitle {
+                font-size: clamp(0.66rem, 2.7vw, 0.82rem) !important;
+                line-height: 1.2 !important;
+                padding-left: 1.2rem !important;
+            }
+            #quiz-body-layout.is-dnd-split-layout {
+                flex-direction: column !important;
+                gap: 0.35rem !important;
+            }
+            #quiz-body-layout.is-dnd-split-layout > #quiz-question-box {
+                order: 1;
+                flex: 1 1 0%;
+                width: 100%;
+                min-height: 0;
+                padding: 0.45rem 0.5rem !important;
+            }
+            #quiz-body-layout.is-dnd-split-layout > #quiz-options {
+                order: 2;
+                width: 100% !important;
+                flex: 0 0 auto;
+                padding: 0.35rem 0.4rem !important;
+                gap: 0.28rem !important;
+            }
+            #dnd-question-prompt {
+                font-size: clamp(0.82rem, 3.4vw, 1rem) !important;
+                line-height: 1.25 !important;
+                padding: 0 0.2rem !important;
+            }
+            #dnd-equation-container {
+                padding: 0.35rem 0.45rem !important;
+                border-width: 2px !important;
+            }
+            .dnd-hint-label {
+                display: none !important;
+            }
+            .dnd-controls-dock {
+                flex: 0 0 auto;
+                gap: 0.32rem;
+            }
+            .dnd-tiles-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                grid-template-rows: repeat(4, minmax(0, 1fr));
+                grid-auto-flow: row;
+                max-width: 100%;
+                flex: 0 0 auto;
+                gap: 0.24rem;
+            }
+            .dnd-tiles-grid .dnd-number-tile {
+                width: 100%;
+                height: clamp(1.9rem, 4.7dvh, 2.55rem);
+                max-width: none;
+                max-height: none;
+                font-size: clamp(0.95rem, 3.8vw, 1.18rem);
+                border-radius: 0.45rem;
+            }
+            .dnd-action-btns {
+                flex-direction: row;
+                gap: 0.4rem;
+            }
+            .dnd-action-btns .noir-btn {
+                padding: 0.45rem 0.5rem !important;
+                font-size: clamp(0.68rem, 2.8vw, 0.82rem) !important;
             }
         }
         /* Elemen Drag & Drop Soal Eksponen - Tema Hutan Cerah, Proporsional & Kontras Tinggi */
@@ -812,14 +973,17 @@
             animation: lockedShake 0.35s ease-in-out;
         }
         .dnd-number-tile {
-            width: clamp(1.85rem, min(3.8vw, 4.2dvh), 2.65rem);
-            height: clamp(1.72rem, min(3.4vw, 3.95dvh), 2.38rem);
+            width: 100%;
+            max-width: clamp(1.85rem, min(3.8vw, 4.2dvh), 2.65rem);
+            height: 100%;
+            max-height: clamp(1.72rem, min(3.4vw, 3.95dvh), 2.38rem);
+            min-height: 0;
             background: linear-gradient(180deg, #a16207 0%, #78350f 100%);
             border: 2px solid #fde047;
             border-radius: 0.5rem;
             color: #fefce8;
             font-weight: 800;
-            font-size: clamp(0.92rem, min(1.75vw, 2.5dvh), 1.28rem);
+            font-size: clamp(0.84rem, min(1.7vw, 2.35dvh), 1.24rem);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -835,14 +999,7 @@
             font-style: italic;
             background: linear-gradient(180deg, #3f8f29 0%, #1e5214 100%);
             border-color: #bef264;
-            box-shadow: 0 2px 0 #0f2e0a, 0 4px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-        }
-        .dnd-number-tile.is-letter-tile {
-            font-family: Georgia, 'Times New Roman', serif;
-            font-style: italic;
-            background: linear-gradient(180deg, #3f8f29 0%, #1e5214 100%);
-            border-color: #bef264;
-            box-shadow: 0 3px 0 #0f2e0a, 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            box-shadow: 0 2.5px 0 #0f2e0a, 0 4px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
         .dnd-number-tile:hover {
             transform: translateY(-2px) scale(1.06);
@@ -1585,6 +1742,119 @@
         .portal-modal-animate {
             animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+        /* ===== Responsif HP (Android & iPhone) dan Laptop ===== */
+        /* Area aman (notch / Dynamic Island / home indicator iPhone & kamera punch-hole Android) */
+        #lives-hud {
+            top: max(0.625rem, env(safe-area-inset-top)) !important;
+            left: max(0.625rem, env(safe-area-inset-left)) !important;
+        }
+        #boss-hud {
+            top: max(0.625rem, env(safe-area-inset-top)) !important;
+        }
+        #hud-top-right {
+            top: max(0.625rem, env(safe-area-inset-top)) !important;
+            right: max(0.625rem, env(safe-area-inset-right)) !important;
+        }
+        #touch-left-group {
+            z-index: 15;
+            bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem)) !important;
+            left: max(1.25rem, calc(env(safe-area-inset-left) + 0.5rem)) !important;
+        }
+        #touch-right-group {
+            z-index: 15;
+            bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem)) !important;
+            right: max(1.25rem, calc(env(safe-area-inset-right) + 0.5rem)) !important;
+        }
+        @media (min-width: 640px) {
+            #lives-hud {
+                top: max(0.875rem, env(safe-area-inset-top)) !important;
+                left: max(1rem, env(safe-area-inset-left)) !important;
+            }
+            #hud-top-right {
+                top: max(0.875rem, env(safe-area-inset-top)) !important;
+                right: max(1rem, env(safe-area-inset-right)) !important;
+            }
+            #touch-left-group {
+                bottom: max(2rem, calc(env(safe-area-inset-bottom) + 0.5rem)) !important;
+                left: max(2rem, calc(env(safe-area-inset-left) + 0.5rem)) !important;
+            }
+            #touch-right-group {
+                bottom: max(2rem, calc(env(safe-area-inset-bottom) + 0.5rem)) !important;
+                right: max(2rem, calc(env(safe-area-inset-right) + 0.5rem)) !important;
+            }
+        }
+        #map-header {
+            padding-top: max(0.5rem, env(safe-area-inset-top));
+        }
+        /* HP landscape (tinggi layar pendek): perkecil HUD agar tidak menutupi area permainan */
+        @media (max-height: 500px) and (min-width: 560px) {
+            #lives-hud {
+                transform: scale(0.82);
+                transform-origin: top left;
+            }
+            #boss-hud {
+                transform: translateX(-50%) scale(0.85) !important;
+                transform-origin: top center;
+            }
+            #hud-top-right {
+                transform: scale(0.85);
+                transform-origin: top right;
+            }
+            #touch-left-group, #touch-right-group {
+                bottom: max(0.85rem, calc(env(safe-area-inset-bottom) + 0.35rem)) !important;
+            }
+        }
+        /* HP portrait sempit: beri ruang agar judul peta tidak tertimpa tombol kanan atas */
+        @media (max-width: 560px) {
+            #map-header {
+                padding-top: calc(max(0.625rem, env(safe-area-inset-top)) + 2.6rem);
+            }
+        }
+        /* Pangkat di atas pecahan (mis. (3x⁴/5y²)³) tidak terpotong di bagian atas */
+        .math-term.is-frac-base {
+            margin-top: 0.42em;
+        }
+        #dnd-question-prompt {
+            padding-top: 0.6em;
+        }
+        #dnd-question-prompt .math-sup.on-frac-base {
+            transform: none;
+        }
+        .math-paren-frac > .math-frac > .den {
+            padding-top: 0.3em;
+        }
+        /* Petunjuk putar layar (hanya HP portrait saat sedang bermain) */
+        #rotate-hint {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 60;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+            text-align: center;
+            background: radial-gradient(ellipse at center, rgba(40, 102, 27, 0.96) 0%, rgba(15, 46, 21, 0.98) 70%);
+            color: #fefce8;
+        }
+        body.show-rotate-hint #rotate-hint {
+            display: flex;
+        }
+        #rotate-hint .rotate-phone {
+            width: 4.5rem;
+            height: 4.5rem;
+            color: #fde047;
+            animation: rotatePhoneHint 2.2s ease-in-out infinite;
+        }
+        @keyframes rotatePhoneHint {
+            0%, 15% { transform: rotate(0deg); }
+            45%, 70% { transform: rotate(-90deg); }
+            100% { transform: rotate(0deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #rotate-hint .rotate-phone { animation: none; transform: rotate(-90deg); }
+        }
     </style>
 </head>
 <body>
@@ -1600,7 +1870,6 @@
     </div>
 
     <!-- Main Fullscreen Game Canvas Container -->
-        <!-- Main Fullscreen Game Canvas Container -->
     <div id="canvas-container">
         <canvas id="gameCanvas" width="1280" height="720"></canvas>
         <div class="vignette-overlay"></div>
@@ -1711,7 +1980,7 @@
         </div>
 
         <!-- Tombol Peta Stage & Fullscreen di Pojok Kanan Atas Layar Game -->
-        <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-4 z-40 flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+        <div id="hud-top-right" class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-4 z-40 flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
             <button id="btn-audio-toggle" class="noir-btn hud-top-btn p-2 sm:p-2.5 rounded-full text-xs font-semibold" aria-label="Suara" title="Aktifkan / Matikan Suara">
                 <!-- Ikon Suara Aktif -->
                 <svg id="icon-audio-on" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1740,7 +2009,7 @@
         </div>
 
         <!-- Floating Navigation Controls (Bottom Left & Bottom Right Inside Game) -->
-        <div class="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 z-15 flex items-center gap-3 sm:gap-4 pointer-events-auto">
+        <div id="touch-left-group" class="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 flex items-center gap-3 sm:gap-4 pointer-events-auto">
             <button id="touch-left" class="floating-nav-btn w-14 h-14 sm:w-16 sm:h-16 select-none" aria-label="Gerak Kiri">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
             </button>
@@ -1749,7 +2018,7 @@
             </button>
         </div>
 
-        <div class="absolute bottom-5 right-5 sm:bottom-8 sm:right-8 z-15 flex items-center pointer-events-auto">
+        <div id="touch-right-group" class="absolute bottom-5 right-5 sm:bottom-8 sm:right-8 flex items-center pointer-events-auto">
             <button id="touch-jump" class="floating-nav-btn w-14 h-14 sm:w-16 sm:h-16 select-none" aria-label="Lompat">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
             </button>
@@ -1798,7 +2067,7 @@
             <canvas id="mapBgCanvas" width="1280" height="720" class="absolute inset-0 w-full h-full object-cover pointer-events-none"></canvas>
 
             <!-- Header Judul XPLOREST & Subjudul Portal Misi -->
-            <div class="relative z-20 flex flex-col items-center justify-center pt-2 sm:pt-3.5 px-4 text-center shrink-0 pointer-events-none">
+            <div id="map-header" class="relative z-20 flex flex-col items-center justify-center pt-2 sm:pt-3.5 px-4 text-center shrink-0 pointer-events-none">
                 <h2 class="title-font text-lg sm:text-2xl md:text-3xl font-bold text-[#fffbeb] tracking-[0.3em] pl-[0.3em]" style="text-shadow: 0 3px 0 #1b4332, 0 5px 14px rgba(0,0,0,0.7), 0 0 22px rgba(163,230,53,0.5);">XPLOREST</h2>
                 <div class="flex items-center justify-center w-36 sm:w-52 -mt-0.5 mb-1">
                     <div class="h-[2px] flex-1 bg-gradient-to-r from-transparent via-[#bef264] to-[#fde047]"></div>
@@ -1846,28 +2115,28 @@
             </div>
         </div>
 
-        <!-- Math Quiz Modal for Exponent Question (Panel Tema Hutan Cerah, Lebih Besar, Leluasa & Responsif di HP maupun Laptop) -->
+        <!-- Math Quiz Modal for Exponent Question (Panel Tema Hutan Cerah, 1 Layar Penuh Tanpa Scroll & Responsif di HP maupun Laptop) -->
         <div id="quiz-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-[#0d2e14]/70 backdrop-blur-sm p-1.5 sm:p-3">
-            <div id="quiz-modal-card" class="quiz-popup-16-9 rounded-2xl overflow-hidden px-4 py-3 sm:px-8 sm:py-5 my-auto gap-2.5 sm:gap-4">
-                <div id="quiz-header-box" class="flex flex-col gap-1 shrink-0 text-left">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="inline-block w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-[#fde047] animate-pulse shrink-0 shadow-[0_0_10px_#fde047]"></span>
+            <div id="quiz-modal-card" class="quiz-popup-16-9 rounded-2xl overflow-hidden px-3 py-2.5 sm:px-7 sm:py-4 my-auto gap-2 sm:gap-3.5">
+                <div id="quiz-header-box" class="flex flex-col gap-0.5 sm:gap-1 shrink-0 text-left">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="inline-block w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full bg-[#fde047] animate-pulse shrink-0 shadow-[0_0_10px_#fde047]"></span>
                         <h3 id="quiz-modal-title" class="title-font text-sm sm:text-lg md:text-2xl font-bold tracking-wider leading-snug break-words">GERBANG MISTERI: EKSPONEN</h3>
                     </div>
-                    <p id="quiz-modal-subtitle" class="text-xs sm:text-base md:text-lg pl-5 sm:pl-6 leading-snug break-words"></p>
+                    <p id="quiz-modal-subtitle" class="text-xs sm:text-sm md:text-base pl-4 sm:pl-6 leading-snug break-words"></p>
                 </div>
                 
-                <div id="quiz-body-layout" class="flex-1 flex flex-col gap-2.5 sm:gap-4 items-stretch justify-between min-h-0 overflow-hidden">
-                    <div id="quiz-question-box" class="px-3 py-2.5 sm:px-6 sm:py-4 rounded-xl text-center flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scroll">
-                        <div id="quiz-question-text" class="text-xs sm:text-base md:text-lg font-semibold tracking-wide leading-relaxed w-full flex-1 flex flex-col min-h-0 m-auto"></div>
+                <div id="quiz-body-layout" class="flex-1 flex flex-col gap-2 sm:gap-3.5 items-stretch justify-between min-h-0 overflow-hidden">
+                    <div id="quiz-question-box" class="px-2.5 py-2 sm:px-5 sm:py-3.5 rounded-xl text-center flex flex-col flex-1 min-h-0 overflow-hidden">
+                        <div id="quiz-question-text" class="text-xs sm:text-base md:text-lg font-semibold tracking-wide leading-relaxed w-full flex-1 flex flex-col min-h-0 overflow-hidden"></div>
                     </div>
 
-                    <div id="quiz-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 shrink-0">
+                    <div id="quiz-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 shrink-0">
                         <!-- Options / Drag-and-Drop Number Panel populated via JS -->
                     </div>
                 </div>
 
-                <div id="quiz-feedback" class="hidden text-center text-xs sm:text-sm md:text-base font-bold shrink-0 px-3 py-1.5 rounded-lg"></div>
+                <div id="quiz-feedback" class="hidden text-center text-xs sm:text-sm md:text-base font-bold shrink-0 px-3 py-1 rounded-lg"></div>
             </div>
         </div>
 
@@ -1942,6 +2211,18 @@
             </div>
         </div>
     </div>
+
+    <!-- Petunjuk Putar Layar untuk HP Portrait (Android & iPhone) -->
+    <div id="rotate-hint" role="dialog" aria-live="polite" aria-label="Putar layar ke mode mendatar">
+        <svg class="rotate-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+            <path d="M10.5 18.5h3"/>
+        </svg>
+        <p class="title-font text-lg font-bold text-[#fef08a]" style="letter-spacing:0.18em;">PUTAR LAYAR</p>
+        <p class="text-sm text-[#ecfccb] max-w-xs leading-relaxed">Miringkan HP ke posisi <b>mendatar (landscape)</b> agar arena petualangan terlihat penuh dan tombol kontrol mudah dijangkau.</p>
+        <p class="text-[11px] text-[#bef264] max-w-xs">Jika layar tidak ikut berputar, matikan kunci rotasi (Portrait Lock) di pengaturan cepat HP.</p>
+        <button id="btn-rotate-dismiss" type="button" class="noir-btn px-5 py-2 text-xs font-extrabold mt-1">Tetap Main Tegak</button>
+    </div>
 </div>
 
 <script>
@@ -1963,14 +2244,22 @@ class NoirAudioEngine {
 
     init() {
         if (this.initialized) {
-            if (this.ctx && this.ctx.state === 'suspended') {
+            // iOS Safari memakai state 'interrupted' (mis. setelah telepon masuk / pindah aplikasi)
+            if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed' && !document.hidden) {
                 this.ctx.resume().catch(() => {});
             }
             return;
         }
         try {
+            // iOS 17+: tetap bersuara walau tombol senyap (silent switch) iPhone aktif
+            if (navigator.audioSession) {
+                try { navigator.audioSession.type = 'playback'; } catch (e) { /* abaikan */ }
+            }
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             this.ctx = new AudioCtx();
+            if (this.ctx.state !== 'running') {
+                this.ctx.resume().catch(() => {});
+            }
             this.masterGain = this.ctx.createGain();
             this.masterGain.gain.value = this.enabled ? 1.35 : 0.0;
 
@@ -3637,8 +3926,71 @@ const audio = new NoirAudioEngine();
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d', { alpha: false });
 
-const VIEW_W = 1280;
+// Lebar viewport game adaptif: tinggi selalu 720, lebar mengikuti rasio layar
+// (16:9 s.d. 20:9) agar gambar tidak gepeng/melar di HP maupun laptop.
+// Sisa area di luar rentang itu ditangani CSS object-fit: contain (letterbox).
+let VIEW_W = 1280;
 const VIEW_H = 720;
+const VIEW_W_MIN = 1280;
+const VIEW_W_MAX = 1600;
+
+function resizeGameCanvas() {
+    const container = document.getElementById('canvas-container');
+    const rect = (container || canvas).getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const aspect = rect.width / rect.height;
+    const targetW = Math.round(Math.min(VIEW_W_MAX, Math.max(VIEW_W_MIN, VIEW_H * aspect)));
+    if (canvas.width !== targetW) {
+        canvas.width = targetW;
+        VIEW_W = targetW;
+        // Mengubah ukuran kanvas menghapus isinya; gambar ulang frame saat game sedang dijeda (kuis/game over)
+        if (gameRunning && !mapActive) {
+            try { renderGame(); } catch (e) { /* abaikan frame gagal */ }
+        }
+    }
+}
+
+// Petunjuk putar layar: tampil hanya di perangkat sentuh, posisi tegak, saat sedang bermain (bukan di judul/peta)
+let rotateHintDismissed = false;
+let rotateHintVisible = false;
+const coarsePointerQuery = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+function updateRotateHint() {
+    const isPortrait = window.innerHeight > window.innerWidth * 1.05;
+    const isTouch = (coarsePointerQuery && coarsePointerQuery.matches) || ('ontouchstart' in window);
+    const inPlay = gameRunning && !mapActive && !gameEnded;
+    const show = isPortrait && isTouch && inPlay && !rotateHintDismissed;
+    if (show !== rotateHintVisible) {
+        rotateHintVisible = show;
+        document.body.classList.toggle('show-rotate-hint', show);
+        if (show) {
+            keys.left = false;
+            keys.right = false;
+            keys.up = false;
+        }
+    }
+}
+
+let viewportUpdatePending = false;
+function scheduleViewportUpdate() {
+    if (viewportUpdatePending) return;
+    viewportUpdatePending = true;
+    requestAnimationFrame(() => {
+        viewportUpdatePending = false;
+        resizeGameCanvas();
+        updateRotateHint();
+        if (quizActive) fitQuizEquationToViewport();
+    });
+}
+window.addEventListener('resize', scheduleViewportUpdate);
+window.addEventListener('orientationchange', () => {
+    scheduleViewportUpdate();
+    // Beberapa browser HP baru memperbarui ukuran layar sesaat setelah rotasi
+    setTimeout(scheduleViewportUpdate, 250);
+    setTimeout(scheduleViewportUpdate, 600);
+});
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleViewportUpdate);
+}
 
 const keys = { left: false, right: false, up: false };
 let jumpPressedOnce = false;
@@ -6095,6 +6447,15 @@ function updateBossHUD() {
 
 function openMapScreen() {
     mapActive = true;
+    // Jika peta dibuka saat layar Game Over, batalkan restart otomatis dan langsung siapkan ulang stage
+    if (gameOverTimeout) {
+        clearTimeout(gameOverTimeout);
+        gameOverTimeout = null;
+    }
+    if (gameOverActive) {
+        gameOverActive = false;
+        initWorld(true);
+    }
     mapBgNeedsUpdate = true;
     audio.silenceProximityChannels();
     keys.left = false;
@@ -12465,31 +12826,26 @@ function updateBossEntity(dt = 1) {
 
         if (leg.stepT < 1) {
             leg.stepT = Math.min(1, leg.stepT + 0.12 * dt);
-            const s = leg.stepT;
-            const smoothS = s * s * (3 - 2 * s);
-            leg.x = leg.startX + (leg.nextX - leg.startX) * smoothS;
-            const baseGround = leg.startY + (leg.nextY - leg.startY) * smoothS;
-            leg.y = baseGround - Math.sin(s * Math.PI) * leg.liftH;
+            const ease = leg.stepT * leg.stepT * (3 - 2 * leg.stepT);
+            leg.x = leg.startX + (leg.nextX - leg.startX) * ease;
+            leg.y = leg.startY + (leg.nextY - leg.startY) * ease - Math.sin(leg.stepT * Math.PI) * leg.liftH;
+
             if (leg.stepT >= 1) {
                 leg.x = leg.nextX;
-                leg.y = clampFootVerticalSpan(getSpiderGroundAt(leg.x, leg.nextY));
-                const distToPlayer = Math.abs(player.x - bossEntity.x);
-                if (distToPlayer < 720) {
-                    audio.playSpiderStep(distToPlayer);
-                }
+                leg.y = leg.nextY;
+                const distToPlayer = Math.hypot((player.x + player.w * 0.5) - leg.x, (player.y + player.h * 0.5) - leg.y);
+                audio.playSpiderStep(distToPlayer);
             }
         } else {
-            leg.y = clampFootVerticalSpan(getSpiderGroundAt(leg.x, leg.y));
             const distFromIdeal = Math.abs(leg.x - idealX);
             const otherGroup = 1 - leg.group;
-
-            if (distFromIdeal > leg.maxSpan && (!groupStepping[otherGroup] || distFromIdeal > leg.maxSpan * 1.55)) {
+            if ((distFromIdeal > leg.maxSpan || Math.abs(leg.y - idealY) > 42) && !groupStepping[otherGroup]) {
                 leg.startX = leg.x;
                 leg.startY = leg.y;
-                const leadDir = dxMove >= 0 ? 1 : -1;
-                leg.nextX = idealX + leadDir * Math.min(24, leg.maxSpan * 0.52);
-                leg.nextY = clampFootVerticalSpan(getSpiderGroundAt(leg.nextX, idealY));
-                leg.liftH = 18 + Math.min(14, distFromIdeal * 0.22);
+                const leadX = Math.max(-24, Math.min(24, dxMove * 7));
+                leg.nextX = idealX + leadX;
+                leg.nextY = clampFootVerticalSpan(getSpiderGroundAt(leg.nextX, effectiveBodyGroundY));
+                leg.liftH = Math.min(34, 16 + distFromIdeal * 0.35);
                 leg.stepT = 0;
                 groupStepping[leg.group] = true;
             }
@@ -12499,52 +12855,104 @@ function updateBossEntity(dt = 1) {
         plantedCount++;
     }
 
-    const targetGroundY = plantedCount > 0
-        ? Math.min(effectiveBodyGroundY, (avgFootY / plantedCount) * 0.55 + effectiveBodyGroundY * 0.45)
-        : effectiveBodyGroundY;
-    bossEntity.groundY += (targetGroundY - bossEntity.groundY) * 0.18 * dt;
+    // Perbarui tinggi tubuh Tarantula agar proporsional & kekar di atas pijakan kaki
+    const targetGroundY = plantedCount > 0 ? (avgFootY / plantedCount) : effectiveBodyGroundY;
+    bossEntity.groundY += (targetGroundY - bossEntity.groundY) * Math.min(1, 0.16 * dt);
+    const breathBob = Math.sin(bossEntity.walkPhase * 1.6) * 2.8;
+    const warnLift = bossEntity.state === 'warn' ? -10 : 0;
+    const targetBodyY = bossEntity.groundY - 58 + breathBob + warnLift;
+    bossEntity.y += (targetBodyY - bossEntity.y) * Math.min(1, 0.22 * dt);
 
-    const bodyBob = Math.sin(bossEntity.walkPhase * 2.2) * 2.8;
-    const attackCrouch = (bossEntity.state === 'warn') ? -6 : ((bossEntity.state === 'strike' || bossEntity.state === 'slam') ? 10 : 0);
-    bossEntity.y = bossEntity.groundY - 58 + bodyBob + attackCrouch;
+    // Tabrakan langsung badan Tarantula dengan pemain
+    if (!player.dead) {
+        const pCx = player.x + player.w * 0.5;
+        const pCy = player.y + player.h * 0.5;
+        if (Math.abs(pCx - (bossEntity.x + 12)) < 58 && Math.abs(pCy - (bossEntity.y - 4)) < 36) {
+            triggerPlayerDeath();
+        }
+    }
 }
 
-// Fungsi Auto-Fit Proporsional agar persamaan & kotak Drag-and-Drop selalu muat utuh di layar HP maupun Laptop tanpa terpotong
+// Fungsi Auto-Fit Proporsional agar materi dan persamaan soal Drag-and-Drop selalu muat utuh dalam 1 layar HP maupun Laptop tanpa scroll
 function fitQuizEquationToViewport() {
     if (!quizActive) return;
+
+    // 1. Auto-Fit untuk Papan Persamaan Soal Drag & Drop
     const eqContainer = document.getElementById('dnd-equation-container');
     const scaleOuter = document.getElementById('dnd-scale-outer');
     const scaleInner = document.getElementById('dnd-scale-inner');
-    if (!eqContainer || !scaleOuter || !scaleInner) return;
+    if (eqContainer && scaleOuter && scaleInner) {
+        scaleInner.style.transform = 'none';
+        scaleOuter.style.width = 'auto';
+        scaleOuter.style.height = 'auto';
 
-    scaleInner.style.transform = 'none';
-    scaleOuter.style.width = 'auto';
-    scaleOuter.style.height = 'auto';
+        const naturalW = scaleInner.scrollWidth || scaleInner.offsetWidth;
+        const naturalH = scaleInner.scrollHeight || scaleInner.offsetHeight;
+        if (naturalW > 0 && naturalH > 0) {
+            const style = window.getComputedStyle(eqContainer);
+            const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0) + 10;
+            const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) + 8;
 
-    const naturalW = scaleInner.scrollWidth || scaleInner.offsetWidth;
-    const naturalH = scaleInner.scrollHeight || scaleInner.offsetHeight;
-    if (naturalW <= 0 || naturalH <= 0) return;
+            const availW = Math.max(100, eqContainer.clientWidth - padX);
+            const availH = Math.max(48, eqContainer.clientHeight - padY);
 
-    const style = window.getComputedStyle(eqContainer);
-    const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0) + 12;
-    const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) + 10;
+            const scaleX = availW / naturalW;
+            const scaleY = availH / naturalH;
+            const scale = Math.min(1.14, Math.max(0.22, Math.min(scaleX, scaleY)));
 
-    const availW = Math.max(160, eqContainer.clientWidth - padX);
-    const availH = Math.max(64, eqContainer.clientHeight - padY);
+            scaleInner.style.transformOrigin = 'top left';
+            scaleInner.style.transform = `scale(${scale})`;
+            scaleOuter.style.width = `${Math.ceil(naturalW * scale)}px`;
+            scaleOuter.style.height = `${Math.ceil(naturalH * scale)}px`;
+        }
+    }
 
-    const scaleX = availW / naturalW;
-    const scaleY = availH / naturalH;
-    const scale = Math.min(1.16, Math.max(0.56, Math.min(scaleX, scaleY)));
+    // 2. Auto-Fit untuk Papan Materi Penjelasan (Explanation) agar 100% terlihat dalam 1 layar tanpa scroll
+    const expContainer = document.getElementById('exp-fit-container');
+    const expOuter = document.getElementById('exp-scale-outer');
+    const expInner = document.getElementById('exp-scale-inner');
+    if (expContainer && expOuter && expInner) {
+        const isPortraitBox = expContainer.clientHeight > expContainer.clientWidth * 1.05;
+        const gridEl = expInner.querySelector('.exp-content-grid');
+        if (gridEl) {
+            if (isPortraitBox) {
+                gridEl.className = 'exp-content-grid flex flex-col gap-4 items-stretch text-left p-2';
+                expInner.style.width = '420px';
+            } else {
+                gridEl.className = 'exp-content-grid grid grid-cols-12 gap-5 items-center text-left p-2';
+                expInner.style.width = '880px';
+            }
+        } else {
+            expInner.style.width = isPortraitBox ? '400px' : '780px';
+        }
 
-    scaleInner.style.transformOrigin = 'top left';
-    scaleInner.style.transform = `scale(${scale})`;
-    scaleOuter.style.width = `${Math.ceil(naturalW * scale)}px`;
-    scaleOuter.style.height = `${Math.ceil(naturalH * scale)}px`;
+        expInner.style.transform = 'none';
+        expOuter.style.width = 'auto';
+        expOuter.style.height = 'auto';
+
+        const naturalW = expInner.scrollWidth || expInner.offsetWidth;
+        const naturalH = expInner.scrollHeight || expInner.offsetHeight;
+        if (naturalW > 0 && naturalH > 0) {
+            const availW = Math.max(140, expContainer.clientWidth - 10);
+            const availH = Math.max(80, expContainer.clientHeight - 10);
+            const scale = Math.min(1.12, Math.max(0.26, Math.min(availW / naturalW, availH / naturalH)));
+
+            expInner.style.transformOrigin = 'top left';
+            expInner.style.transform = `scale(${scale})`;
+            expOuter.style.width = `${Math.ceil(naturalW * scale)}px`;
+            expOuter.style.height = `${Math.ceil(naturalH * scale)}px`;
+        }
+    }
 }
 
 window.addEventListener('resize', () => {
     if (quizActive) {
         requestAnimationFrame(fitQuizEquationToViewport);
+    }
+});
+window.addEventListener('orientationchange', () => {
+    if (quizActive) {
+        setTimeout(() => requestAnimationFrame(fitQuizEquationToViewport), 120);
     }
 });
 
@@ -12890,30 +13298,39 @@ function openQuizModal(quizGate) {
     feedbackEl.className = 'hidden';
 
     if (quizData.type === 'explanation') {
-        // Susun materi secara adaptif dengan Tema Hutan Cerah & Font Besar yang Jelas Terlihat
+        // Susun materi dalam kontainer auto-fit agar 100% terlihat dalam 1 layar di HP portrait/landscape maupun desktop tanpa scroll
         const parts = quizData.question.split('\n\n');
+        let innerMaterialHTML = '';
         if (parts.length >= 3) {
             const titlePart = formatMathHTML(parts[0]);
             const conceptPart = formatMathHTML(parts[1]);
             const examplePart = formatMathHTML(parts.slice(2).join('\n'));
-            questionTextEl.innerHTML = `
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-center text-left p-2 sm:p-4 m-auto w-full">
-                    <div class="sm:col-span-7 space-y-3 sm:space-y-4 sm:border-r-2 sm:border-[#84cc16]/55 sm:pr-6">
-                        <div class="inline-block px-4 py-1.5 rounded-xl bg-[#28661b] text-[#fef08a] font-extrabold text-sm sm:text-lg md:text-2xl uppercase tracking-wider shadow-md">${titlePart}</div>
-                        <div class="text-sm sm:text-lg md:text-2xl text-[#14532d] font-bold leading-relaxed break-words">${conceptPart}</div>
+            innerMaterialHTML = `
+                <div class="exp-content-grid grid grid-cols-12 gap-5 items-center text-left p-2">
+                    <div class="col-span-7 space-y-3 border-r-2 border-[#84cc16]/55 pr-5">
+                        <div class="inline-block px-4 py-1.5 rounded-xl bg-[#28661b] text-[#fef08a] font-extrabold text-xl uppercase tracking-wider shadow-md">${titlePart}</div>
+                        <div class="text-xl text-[#14532d] font-bold leading-relaxed break-words">${conceptPart}</div>
                     </div>
-                    <div class="sm:col-span-5 bg-gradient-to-b from-[#fef9c3] to-[#fef08a]/80 border-2 border-[#ca8a04]/70 rounded-2xl p-4 sm:p-6 text-sm sm:text-lg md:text-2xl text-[#451a03] font-extrabold flex items-center justify-center shadow-inner overflow-x-auto custom-scroll">
+                    <div class="col-span-5 bg-gradient-to-b from-[#fef9c3] to-[#fef08a]/80 border-2 border-[#ca8a04]/70 rounded-2xl p-5 text-xl text-[#451a03] font-extrabold flex items-center justify-center shadow-inner">
                         <div class="text-left m-auto leading-relaxed">${examplePart}</div>
                     </div>
                 </div>
             `;
         } else {
-            questionTextEl.innerHTML = `<div class="p-3 sm:p-5 m-auto text-sm sm:text-lg md:text-2xl text-[#14532d] font-bold leading-relaxed">${formatMathHTML(quizData.question)}</div>`;
+            innerMaterialHTML = `<div class="p-4 text-xl text-[#14532d] font-bold leading-relaxed text-center">${formatMathHTML(quizData.question)}</div>`;
         }
 
-        optionsContainer.className = 'flex justify-end shrink-0 pt-1';
+        questionTextEl.innerHTML = `
+            <div id="exp-fit-container">
+                <div id="exp-scale-outer">
+                    <div id="exp-scale-inner">${innerMaterialHTML}</div>
+                </div>
+            </div>
+        `;
+
+        optionsContainer.className = 'flex justify-end shrink-0 pt-0.5';
         const btn = document.createElement('button');
-        btn.className = 'noir-btn quiz-opt-btn px-6 py-2 sm:px-10 sm:py-3.5 font-extrabold text-xs sm:text-base md:text-lg';
+        btn.className = 'noir-btn quiz-opt-btn px-5 py-1.5 sm:px-9 sm:py-3 font-extrabold text-xs sm:text-base md:text-lg';
         btn.innerHTML = formatMathHTML(quizData.options[0]);
         btn.onclick = () => {
             quizGate.solved = true;
@@ -12931,13 +13348,13 @@ function openQuizModal(quizGate) {
         const slotValues = quizData.slots.map(() => '');
         const hasStepRows = Array.isArray(quizData.stepRows) && quizData.stepRows.length > 0;
 
-        // Tampilan Soal & Kolom Drop Jawaban Eksponen di Sebelah Kanan dengan Area Luas & Leluasa
+        // Tampilan Soal & Kolom Drop Jawaban Eksponen dalam 1 Layar Penuh Tanpa Scroll
         questionTextEl.innerHTML = `
-            <div class="flex flex-col items-center justify-between gap-2.5 sm:gap-4 w-full flex-1 min-h-0">
-                <div id="dnd-question-prompt" class="text-xs sm:text-base md:text-xl text-[#14532d] font-extrabold leading-snug w-full max-w-4xl break-words shrink-0 px-2 pt-0.5">
+            <div class="flex flex-col items-center justify-between gap-1.5 sm:gap-3 w-full flex-1 min-h-0 overflow-hidden">
+                <div id="dnd-question-prompt" class="text-xs sm:text-base md:text-xl text-[#14532d] font-extrabold leading-snug w-full max-w-4xl break-words shrink-0 px-1.5">
                     ${formatMathHTML(quizData.question)}
                 </div>
-                <div id="dnd-equation-container" class="px-4 py-3.5 sm:px-8 sm:py-6 rounded-xl w-full flex-1 min-h-[7rem] custom-scroll">
+                <div id="dnd-equation-container" class="px-3 py-2.5 sm:px-6 sm:py-4 rounded-xl w-full flex-1 min-h-0">
                     <div id="dnd-scale-outer">
                         <div id="dnd-scale-inner" class="gap-3 sm:gap-5">
                             ${hasStepRows ? `
@@ -13302,12 +13719,12 @@ function openQuizModal(quizGate) {
 
         const findHoveredSlotIndex = (clientX, clientY) => {
             let bestIdx = -1;
-            let bestDist = 46;
+            let bestDist = 52;
             slotElements.forEach((el, idx) => {
                 const rect = el.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
                 const cy = rect.top + rect.height / 2;
-                const maxRadius = Math.max(28, Math.max(rect.width, rect.height) * 1.15);
+                const maxRadius = Math.max(24, Math.max(rect.width, rect.height) * 1.2);
                 const dist = Math.hypot(clientX - cx, clientY - cy);
                 if (dist < maxRadius && dist < bestDist) {
                     bestDist = dist;
@@ -13345,7 +13762,7 @@ function openQuizModal(quizGate) {
                 ghost.textContent = digitStr;
                 ghost.style.left = `${startX}px`;
                 ghost.style.top = `${startY}px`;
-                document.body.appendChild(ghost);
+                (document.getElementById('game-wrapper') || document.body).appendChild(ghost);
 
                 const onPointerMove = (moveEvt) => {
                     const dx = moveEvt.clientX - startX;
@@ -18578,26 +18995,89 @@ function setupControls() {
         if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keys.up = false;
     });
 
+    const holdButtons = [];
     const bindHoldButton = (btnId, keyName) => {
         const btn = document.getElementById(btnId);
-        const start = (e) => {
-            e.preventDefault();
-            audio.init();
+        if (!btn) return;
+        let activeTouches = 0;
+        let mouseHeld = false;
+        const press = () => {
+            if (!keys[keyName] && keyName === 'up') jumpPressedOnce = true;
             keys[keyName] = true;
-            if (keyName === 'up') jumpPressedOnce = true;
             btn.classList.add('active-touch');
         };
-        const end = (e) => {
-            e.preventDefault();
+        const release = () => {
             keys[keyName] = false;
             btn.classList.remove('active-touch');
         };
-        btn.addEventListener('mousedown', start);
-        btn.addEventListener('touchstart', start, { passive: false });
-        window.addEventListener('mouseup', end);
-        btn.addEventListener('touchend', end);
-        btn.addEventListener('touchcancel', end);
+        const onTouchStart = (e) => {
+            e.preventDefault();
+            audio.init();
+            activeTouches = e.targetTouches.length;
+            press();
+        };
+        const onTouchEnd = (e) => {
+            e.preventDefault();
+            // Lepas hanya jika tidak ada jari lain yang masih menekan tombol ini (multi-touch)
+            activeTouches = e.targetTouches.length;
+            if (activeTouches === 0) release();
+        };
+        const onMouseDown = (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            audio.init();
+            mouseHeld = true;
+            press();
+        };
+        const onMouseUp = () => {
+            if (!mouseHeld) return;
+            mouseHeld = false;
+            release();
+        };
+        btn.addEventListener('touchstart', onTouchStart, { passive: false });
+        btn.addEventListener('touchend', onTouchEnd, { passive: false });
+        btn.addEventListener('touchcancel', onTouchEnd, { passive: false });
+        btn.addEventListener('mousedown', onMouseDown);
+        window.addEventListener('mouseup', onMouseUp);
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        holdButtons.push(() => { activeTouches = 0; mouseHeld = false; release(); });
     };
+
+    // Lepas semua tombol saat aplikasi/tab ditinggalkan agar karakter tidak "jalan sendiri"
+    const releaseAllControls = () => {
+        keys.left = false;
+        keys.right = false;
+        keys.up = false;
+        holdButtons.forEach(fn => fn());
+    };
+    window.addEventListener('blur', releaseAllControls);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            releaseAllControls();
+            if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
+        } else if (audio.ctx && audio.initialized) {
+            audio.ctx.resume().catch(() => {});
+        }
+    });
+    window.addEventListener('pagehide', releaseAllControls);
+
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+        document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    });
+    const wrapperEl = document.getElementById('game-wrapper');
+    if (wrapperEl) {
+        wrapperEl.addEventListener('contextmenu', (e) => {
+            if (!e.target.closest('input, textarea')) e.preventDefault();
+        });
+    }
+
+    const rotateDismissBtn = document.getElementById('btn-rotate-dismiss');
+    if (rotateDismissBtn) {
+        rotateDismissBtn.addEventListener('click', () => {
+            rotateHintDismissed = true;
+            updateRotateHint();
+        });
+    }
 
     bindHoldButton('touch-left', 'left');
     bindHoldButton('touch-right', 'right');
@@ -18641,7 +19121,13 @@ function setupControls() {
         }
     };
 
+    const fullscreenSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled ||
+        document.mozFullScreenEnabled || document.msFullscreenEnabled);
+    // iPhone Safari tidak punya Fullscreen API: sembunyikan tombolnya (gunakan "Tambahkan ke Layar Utama" untuk layar penuh)
+    if (fsBtn && !fullscreenSupported) fsBtn.classList.add('hidden');
+
     const requestGameFullscreen = async () => {
+        if (!fullscreenSupported) return;
         const el = gameWrapper || document.documentElement;
         try {
             if (el.requestFullscreen) {
@@ -18706,7 +19192,13 @@ function setupControls() {
     }
 
     ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
-        document.addEventListener(evt, updateFullscreenUI);
+        document.addEventListener(evt, () => {
+            updateFullscreenUI();
+            scheduleViewportUpdate();
+            if (quizActive) {
+                setTimeout(() => requestAnimationFrame(fitQuizEquationToViewport), 100);
+            }
+        });
     });
 
     document.getElementById('btn-start-game').addEventListener('click', () => {
@@ -20331,9 +20823,11 @@ function gameLoop(now = performance.now()) {
     const elapsed = now - lastFrameTime;
     lastFrameTime = now;
     // Skala waktu nyata 1:1 (60 FPS = 1.0) dengan sub-stepping otomatis agar gerakan karakter & langkah kaki proporsional
-    const totalDt = Math.min(2.8, Math.max(0.45, elapsed / 16.667));
+    // Batas bawah 0.12 agar kecepatan game tetap sama di monitor 120/144/165/240 Hz (fisika sudah berbasis dt)
+    const totalDt = Math.min(2.8, Math.max(0.12, elapsed / 16.667));
     renderTitleScreenBackground(now);
-    if (gameRunning && !gameEnded && !quizActive && !gameOverActive && !mapActive) {
+    updateRotateHint();
+    if (gameRunning && !gameEnded && !quizActive && !gameOverActive && !mapActive && !rotateHintVisible) {
         const subSteps = totalDt > 1.35 ? 2 : 1;
         const stepDt = totalDt / subSteps;
         for (let s = 0; s < subSteps; s++) {
@@ -20347,6 +20841,7 @@ function gameLoop(now = performance.now()) {
 }
 
 window.onload = function () {
+    resizeGameCanvas();
     initWorld(true);
     initAtmosphere();
     setupControls();
