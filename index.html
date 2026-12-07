@@ -2406,6 +2406,7 @@
             padding-top: 0.75em;
         }
         /* Petunjuk putar layar (hanya HP portrait saat sedang bermain) */
+        #touch-left, #touch-right, #touch-jump { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #rotate-hint {
             display: none;
             position: absolute;
@@ -27420,13 +27421,13 @@ function setupControls() {
             btn.classList.remove('active-touch');
         };
         const onTouchStart = (e) => {
-            e.preventDefault();
+            if (e.cancelable) e.preventDefault();
             audio.init();
             activeTouches = e.targetTouches.length;
             press();
         };
         const onTouchEnd = (e) => {
-            e.preventDefault();
+            if (e.cancelable) e.preventDefault();
             // Lepas hanya jika tidak ada jari lain yang masih menekan tombol ini (multi-touch)
             activeTouches = e.targetTouches.length;
             if (activeTouches === 0) release();
